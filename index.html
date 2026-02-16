@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Database of Truth</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Courier New', Courier, 'Liberation Mono', 'Lucida Console', monospace;
+  }
+
+  .landing {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #000 url('landing-bg.jpg') center center / contain no-repeat;
+    filter: brightness(0.75);
+  }
+
+  .overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: radial-gradient(ellipse at 40% 50%, transparent 20%, rgba(0,0,0,0.5) 100%);
+  }
+
+  .login-panel {
+    position: absolute;
+    left: 58%;
+    top: 38%;
+    transform: none;
+    text-align: left;
+    z-index: 10;
+  }
+
+  .title {
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 700;
+    font-size: 1.6rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 0 15px rgba(255,255,255,0.2);
+    letter-spacing: 0.25em;
+    text-transform: lowercase;
+    margin-bottom: 2.5rem;
+    line-height: 1.6;
+  }
+
+  .prompt {
+    font-weight: 400;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.9);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .key-input {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 0;
+    padding: 12px 20px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-align: left;
+    letter-spacing: 0.3em;
+    width: 280px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .key-input::placeholder {
+    color: rgba(255, 255, 255, 0.2);
+  }
+
+  .key-input:focus {
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+  }
+
+  .enter-btn {
+    display: inline-block;
+    margin: 1.2rem 0 0;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.5);
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    padding: 8px 24px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .enter-btn:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+  }
+
+  .error-msg {
+    color: rgba(255, 100, 100, 0.6);
+    font-size: 0.75rem;
+    margin-top: 0.8rem;
+    letter-spacing: 0.15em;
+    min-height: 1.2em;
+  }
+
+  .key-request-link {
+    display: block;
+    margin-top: 1.2rem;
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    text-transform: lowercase;
+  }
+
+  .key-request-link:hover {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  /* Content page */
+  .content-page {
+    display: none;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    background: #0a0a0a;
+    color: #c8b48c;
+    padding: 3rem;
+  }
+
+  .content-page h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-align: center;
+    margin-bottom: 2.5rem;
+    color: #f5e642;
+    text-transform: none;
+  }
+
+  .content-page a {
+    color: #f5e642;
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .content-page a:hover {
+    color: #f5e6c8;
+    text-decoration: underline;
+  }
+
+  .link-section {
+    margin-bottom: 2.5rem;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .link-section h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: capitalize;
+    border-bottom: 1px solid rgba(218,165,32,0.3);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+    color: #f5e642;
+  }
+
+  .playlist-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.3rem;
+  }
+
+  .playlist-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #f5e642;
+  }
+
+  .playlist-meta {
+    font-size: 0.7rem;
+    color: rgba(200,180,140,0.4);
+    letter-spacing: 0.1em;
+  }
+
+  .track-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 1.5rem 0;
+  }
+
+  .track-list li {
+    padding: 0.25rem 0;
+    font-size: 0.8rem;
+    color: rgba(200,180,140,0.7);
+    border-bottom: 1px solid rgba(200,180,140,0.05);
+  }
+
+  .track-list li:hover {
+    color: #f5e6c8;
+  }
+
+  .track-num {
+    display: inline-block;
+    width: 2.5em;
+    color: rgba(200,180,140,0.3);
+    text-align: right;
+    margin-right: 1em;
+  }
+
+  .track-artist {
+    color: rgba(200,180,140,0.4);
+  }
+
+  .link-item {
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 768px) {
+    .login-panel {
+      left: 50%;
+      transform: translateX(-50%);
+      top: 55%;
+    }
+    .title { font-size: 1.4rem; }
+    .content-page { padding: 1.5rem; }
+    .track-list li { font-size: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Landing / Password Gate -->
+<div class="landing" id="landing">
+  <div class="bg"></div>
+  <div class="overlay"></div>
+  <div class="login-panel">
+    <div class="title">Database<br>of Truth</div>
+    <div class="prompt">Please Enter Key</div>
+    <form onsubmit="checkKey(event)">
+      <input type="password" class="key-input" id="keyInput" placeholder="•••••••" autofocus>
+      <button type="submit" class="enter-btn">Continue</button>
+    </form>
+    <div class="error-msg" id="errorMsg"></div>
+    <a href="mailto:keyrequest@databaseoftruth.com?subject=Key%20Request" class="key-request-link">request a key</a>
+  </div>
+</div>
+
+<!-- Content (shown after auth) -->
+<div class="content-page" id="content">
+  <h1>d.o.t.</h1>
+
+  <!-- MIXTAPE VAULT -->
+  <div class="link-section">
+    <h2>Mixtape Vault</h2>
+    <div class="link-item">🎵 <a href="https://www.youtube.com/watch?v=erxb_XBhxLc" target="_blank">Sabo & Goldcap Desert Sunrise 2020</a></div>
+    <div class="link-item">🎵 <a href="https://www.youtube.com/watch?v=2ECWX8GdDvA" target="_blank">Keinemusik (&ME, Rampa, Adam Port) - Mayan Warrior - Burning Man 2022</a></div>
+  </div>
+
+  <!-- THE QUINTESSENTIALS -->
+  <div class="link-section">
+    <h2>The Quintessentials</h2>
+    <div class="link-item">🎵 <a href="https://www.youtube.com/playlist?list=OLAK5uy_khF-bYQKOZrX9U1WH0-7z1xzssUd4q4_I" target="_blank">MTV Unplugged In New York — Nirvana</a></div>
+    <div class="link-item">🎵 <a href="https://www.youtube.com/watch?v=50fB5L1vmn8" target="_blank">Bitches Brew (1970) Full Album — Miles Davis</a></div>
+    <div class="link-item">🎵 <a href="https://www.youtube.com/watch?v=7goLK1y1Xc8" target="_blank">Intro / There's Something Goin' On — The Roots</a></div>
+  </div>
+
+  <!-- ACOUSTIC VAULT -->
+  <div class="link-section">
+    <h2>Acoustic Vault</h2>
+    <div class="link-item">🎵 <a href="https://www.youtube.com/watch?v=BF3wM5Onh6c" target="_blank">ESTAS TONNE - INTERNAL FLIGHT (REMASTERED) [FULL ALBUM]</a></div>
+  </div>
+
+  <!-- KORA -->
+  <div class="link-section">
+    <h2>Kora</h2>
+    <div class="link-item">🎵 <a href="https://www.youtube.com/watch?v=LnVbMYBfgJM" target="_blank">Mali: Cordes Anciennes (1970) — Sidiki Diabaté</a></div>
+    <div class="link-item">🎵 <a href="https://www.youtube.com/watch?v=fnNcNjRuCCk" target="_blank">New Ancient Strings (1999) — Toumani Diabaté & Ballaké Sissoko</a></div>
+    <div class="link-item">🎵 <a href="https://www.youtube.com/watch?v=XSYxtXTIYRk" target="_blank">Chamber Music (2009) — Ballaké Sissoko & Vincent Ségal</a></div>
+  </div>
+
+</div>
+
+<script>
+  const PASSWORD = 'truth';
+
+  function checkKey(e) {
+    e.preventDefault();
+    const input = document.getElementById('keyInput').value;
+    if (input === PASSWORD) {
+      document.getElementById('landing').style.display = 'none';
+      document.getElementById('content').style.display = 'block';
+      document.body.style.overflow = 'auto';
+    } else {
+      document.getElementById('errorMsg').textContent = 'Invalid key';
+      document.getElementById('keyInput').value = '';
+    }
+  }
+</script>
+
+</body>
+</html>
